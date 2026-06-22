@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>EduTrack Pro · ICT Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    /* ===== APPLE DESIGN SYSTEM ===== */
+    :root {
+      --bg: #f2f4f8;
+      --bg-dark: #0b1220;
+      --glass: rgba(255, 255, 255, 0.72);
+      --glass-dark: rgba(17, 26, 48, 0.85);
+      --card: #ffffff;
+      --card-dark: #1a2440;
+      --text: #1a1a2e;
+      --text-dark: #e8edf5;
+      --muted: #6b7280;
+      --muted-dark: #8b95a9;
+      --brand: #4f8cff;
+      --brand-glow: #4f8cff44;
+      --green: #34c759;
+      --orange: #ff9500;
+      --red: #ff3b30;
+      --purple: #7c3aed;
+      --radius: 20px;
+      --radius-sm: 12px;
+      --shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+      --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.12);
+      --transition: 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      transition: background 0.4s, color 0.4s;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    body.dark { background: var(--bg-dark); color: var(--text-dark); }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--brand); border-radius: 10px; }
+    .glass {
+      background: var(--glass);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      transition: all var(--transition);
+    }
+    .dark .glass {
+      background: var(--glass-dark);
+      border-color: rgba(255, 255, 255, 0.08);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    }
+    .glass:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+    .btn-apple {
+      border-radius: 50px; padding: 10px 24px; font-weight: 600; font-size: 0.9rem;
+      border: none; transition: all var(--transition); display: inline-flex;
+      align-items: center; gap: 8px; cursor: pointer;
+    }
+    .btn-apple-primary { background: var(--brand); color: white; box-shadow: 0 4px 16px var(--brand-glow); }
+    .btn-apple-primary:hover { transform: scale(1.02); box-shadow: 0 6px 24px var(--brand-glow); }
+    .btn-apple-ghost { background: rgba(79, 140, 255, 0.1); color: var(--brand); }
+    .btn-apple-ghost:hover { background: rgba(79, 140, 255, 0.2); }
+    .btn-apple-danger { background: var(--red); color: white; }
+    .btn-apple-success { background: var(--green); color: white; }
+    .spinner-apple {
+      width: 40px; height: 40px;
+      border: 4px solid rgba(79, 140, 255, 0.15);
+      border-top-color: var(--brand);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .skeleton {
+      background: linear-gradient(90deg, #e5e7eb 25%, #f3f4f6 37%, #e5e7eb 63%);
+      background-size: 400% 100%;
+      animation: shimmer 1.4s ease-in-out infinite;
+      border-radius: var(--radius-sm);
+    }
+    .dark .skeleton { background: linear-gradient(90deg, #1a2440 25%, #243050 37%, #1a2440 63%); }
+    @keyframes shimmer { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+    .counter { font-variant-numeric: tabular-nums; }
+    .badge-offline {
+      background: var(--orange); color: white; border-radius: 50px;
+      padding: 2px 12px; font-size: 0.65rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.04em;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .confetti-piece {
+      position: fixed; width: 10px; height: 10px; border-radius: 2px;
+      pointer-events: none; z-index: 9999;
+      animation: confettiFall linear forwards;
+    }
+    @keyframes confettiFall {
+      0% { opacity: 1; transform: translateY(0) rotate(0deg); }
+      100% { opacity: 0; transform: translateY(100vh) rotate(720deg); }
+    }
+    .sidebar-apple {
+      width: 280px; flex: 0 0 280px;
+      background: rgba(11, 18, 32, 0.98);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      color: #e5eefc; padding: 20px 16px;
+      position: sticky; top: 0; height: 100vh; overflow-y: auto;
+      border-right: 1px solid rgba(255, 255, 255, 0.06);
+      transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      z-index: 30; display: flex; flex-direction: column;
+    }
+    body:not(.dark) .sidebar-apple {
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--text);
+      border-right-color: rgba(0, 0, 0, 0.06);
+    }
+    .sidebar-apple .brand {
+      display: flex; align-items: center; gap: 12px;
+      padding-bottom: 18px; border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      margin-bottom: 16px;
+    }
+    .sidebar-apple .brand-icon {
+      width: 44px; height: 44px; border-radius: 14px;
+      background: linear-gradient(135deg, var(--brand), var(--purple));
+      display: grid; place-items: center; color: white; font-size: 1.2rem; flex-shrink: 0;
+    }
+    .sidebar-apple .brand h1 { font-size: 1rem; font-weight: 800; margin: 0; }
+    .sidebar-apple .brand p { margin: 0; font-size: 0.75rem; opacity: 0.6; }
+    .nav-link-apple {
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 14px; border-radius: var(--radius-sm);
+      color: inherit; text-decoration: none; transition: all var(--transition);
+      cursor: pointer; background: none; border: none; width: 100%;
+      text-align: left; font-family: inherit; font-size: 0.9rem; font-weight: 500;
+      opacity: 0.7;
+    }
+    .nav-link-apple:hover { background: rgba(255, 255, 255, 0.06); opacity: 1; }
+    .nav-link-apple.active { background: rgba(79, 140, 255, 0.15); color: var(--brand); opacity: 1; }
+    .dark .nav-link-apple.active { background: rgba(79, 140, 255, 0.2); }
+    .nav-link-apple i { width: 20px; text-align: center; }
+    .sidebar-footer { margin-top: auto; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.06); font-size: 0.75rem; opacity: 0.6; }
+    .topbar-apple {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(242, 244, 248, 0.78);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+      padding: 12px 20px;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 8px;
+    }
+    .dark .topbar-apple {
+      background: rgba(11, 18, 32, 0.78);
+      border-bottom-color: rgba(255, 255, 255, 0.04);
+    }
+    .topbar-apple .page-title h2 { font-size: 1.2rem; font-weight: 800; margin: 0; }
+    .topbar-apple .page-title .sub { font-size: 0.8rem; opacity: 0.6; margin: 0; }
+    .main-content { flex: 1; min-width: 0; padding: 20px; }
+    @media (min-width: 768px) { .main-content { padding: 28px; } }
+    .app-shell { display: flex; min-height: 100vh; }
+    .app-shell .main-area { flex: 1; min-width: 0; }
+    .stat-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 16px; margin-bottom: 24px;
+    }
+    .stat-item {
+      background: var(--glass);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      border-radius: var(--radius);
+      padding: 16px 18px; text-align: center;
+      transition: all var(--transition);
+    }
+    .dark .stat-item {
+      background: var(--glass-dark);
+      border-color: rgba(255, 255, 255, 0.06);
+    }
+    .stat-item:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+    .stat-item .stat-icon { font-size: 1.6rem; margin-bottom: 4px; }
+    .stat-item .stat-value { font-size: 1.8rem; font-weight: 900; line-height: 1.2; }
+    .stat-item .stat-label { font-size: 0.75rem; opacity: 0.6; font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; }
+    .countdown-big {
+      font-size: 3.5rem; font-weight: 900; letter-spacing: -0.02em;
+      background: linear-gradient(135deg, var(--brand), var(--purple));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .dark .countdown-big {
+      background: linear-gradient(135deg, #6aaaff, #a78bfa);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .lesson-card-apple {
+      background: var(--glass);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      transition: all var(--transition);
+      cursor: pointer;
+    }
+    .dark .lesson-card-apple {
+      background: var(--glass-dark);
+      border-color: rgba(255, 255, 255, 0.06);
+    }
+    .lesson-card-apple:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+    .lesson-card-apple .progress-bar { height: 4px; border-radius: 10px; background: #e5e7eb; overflow: hidden; }
+    .dark .lesson-card-apple .progress-bar { background: #2a3a5a; }
+    .lesson-card-apple .progress-bar .fill { height: 100%; border-radius: 10px; background: linear-gradient(90deg, var(--brand), var(--purple)); transition: width 0.6s ease; }
+    .tab-pane-apple { display: none; animation: fadeUp 0.4s ease; }
+    .tab-pane-apple.active { display: block; }
+    @keyframes fadeUp { 0% { opacity: 0; transform: translateY(12px); } 100% { opacity: 1; transform: translateY(0); } }
+    .bottom-nav {
+      display: none; position: fixed; bottom: 0; left: 0; right: 0;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid rgba(0, 0, 0, 0.04);
+      padding: 8px 0 env(safe-area-inset-bottom, 8px) 0;
+      z-index: 40; justify-content: space-around;
+    }
+    .dark .bottom-nav {
+      background: rgba(11, 18, 32, 0.92);
+      border-top-color: rgba(255, 255, 255, 0.04);
+    }
+    .bottom-nav .nav-item {
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      background: none; border: none; color: var(--muted);
+      font-size: 0.6rem; font-weight: 500; padding: 4px 12px;
+      transition: all var(--transition); cursor: pointer; font-family: inherit;
+    }
+    .bottom-nav .nav-item i { font-size: 1.2rem; }
+    .bottom-nav .nav-item.active { color: var(--brand); }
+    .dark .bottom-nav .nav-item { color: var(--muted-dark); }
+    .dark .bottom-nav .nav-item.active { color: var(--brand); }
+    @media (max-width: 768px) {
+      .sidebar-apple {
+        position: fixed; left: 0; top: 0; height: 100vh;
+        transform: translateX(-100%); width: 280px; z-index: 50;
+        border-right: none; box-shadow: 0 0 40px rgba(0, 0, 0, 0.2);
+      }
+      .sidebar-apple.open { transform: translateX(0); }
+      .sidebar-overlay {
+        display: none; position: fixed; inset: 0;
+        background: rgba(0, 0, 0, 0.4); z-index: 45;
+        backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+      }
+      .sidebar-overlay.open { display: block; }
+      .hamburger-btn { display: inline-flex !important; background: none; border: none; font-size: 1.4rem; color: inherit; padding: 4px 8px; cursor: pointer; }
+      .bottom-nav { display: flex; }
+      .main-content { padding-bottom: 80px !important; }
+      .topbar-apple .page-title h2 { font-size: 1rem; }
+      .stat-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+      .stat-item .stat-value { font-size: 1.3rem; }
+      .countdown-big { font-size: 2.2rem; }
+    }
+    .hamburger-btn { display: none; }
+    .parent-badge { background: var(--green); color: white; border-radius: 50px; padding: 4px 14px; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.04em; }
+    .toast-apple {
+      position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%);
+      background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      color: white; padding: 12px 24px; border-radius: 50px; font-size: 0.9rem; font-weight: 500;
+      z-index: 100; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+      opacity: 0; pointer-events: none; transition: all 0.4s ease;
+    }
+    .toast-apple.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast-apple.success { background: rgba(52, 199, 89, 0.92); }
+    .toast-apple.error { background: rgba(255, 59, 48, 0.92); }
+    .toast-apple.info { background: rgba(79, 140, 255, 0.92); }
+    .login-wrapper { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #1b2b42, #0f1a2c); padding: 1.5rem; }
+    .login-card-apple {
+      background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border-radius: 2.5rem; max-width: 480px; width: 100%; padding: 2.5rem 2rem;
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+    .dark .login-card-apple { background: rgba(17, 26, 48, 0.92); border-color: rgba(255, 255, 255, 0.06); }
+    .login-card-apple .nav-tabs .nav-link { color: #94a3b8; border: none; font-weight: 500; }
+    .login-card-apple .nav-tabs .nav-link.active { color: var(--brand); background: transparent; border-bottom: 2px solid var(--brand); }
+    .dark .login-card-apple .nav-tabs .nav-link { color: #8b95a9; }
+    .dark .login-card-apple .nav-tabs .nav-link.active { color: var(--brand); }
+    .login-card-apple .form-control { background: rgba(0, 0, 0, 0.04); border: 1px solid rgba(0, 0, 0, 0.06); border-radius: 12px; padding: 12px 16px; font-weight: 500; }
+    .dark .login-card-apple .form-control { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.06); color: white; }
+    .login-card-apple .form-control:focus { border-color: var(--brand); box-shadow: 0 0 0 4px var(--brand-glow); }
+    .table-apple { width: 100%; border-collapse: separate; border-spacing: 0 6px; }
+    .table-apple th { font-weight: 600; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.5; padding: 8px 12px; border: none; }
+    .table-apple td { padding: 10px 12px; background: var(--glass); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.3); border-radius: var(--radius-sm); }
+    .dark .table-apple td { background: var(--glass-dark); border-color: rgba(255, 255, 255, 0.04); }
+    .table-apple tr:hover td { transform: scale(1.01); box-shadow: var(--shadow); }
+    .search-apple {
+      border-radius: 50px; border: 1px solid rgba(0, 0, 0, 0.06);
+      padding: 10px 18px 10px 44px;
+      background: var(--glass) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E") 16px center no-repeat;
+      background-size: 18px; width: 100%; max-width: 360px;
+      font-family: inherit; font-size: 0.9rem; transition: all var(--transition);
+    }
+    .dark .search-apple { background-color: var(--glass-dark); border-color: rgba(255, 255, 255, 0.06); color: white; }
+    .search-apple:focus { border-color: var(--brand); box-shadow: 0 0 0 4px var(--brand-glow); outline: none; }
+    .flex-center { display: flex; align-items: center; justify-content: center; }
+    .text-brand { color: var(--brand); }
+    .text-green { color: var(--green); }
+    .text-orange { color: var(--orange); }
+    .text-red { color: var(--red); }
+    @media print {
+      .sidebar-apple, .topbar-apple, .bottom-nav, .no-print { display: none !important; }
+      .main-content { padding: 20px !important; }
+      .glass { background: white !important; border: 1px solid #ddd !important; box-shadow: none !important; }
+      body.dark .glass { background: white !important; color: #1a1a2e !important; }
+      .stat-item { background: white !important; border: 1px solid #ddd !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== TOAST ===== -->
+  <div id="toast" class="toast-apple"></div>
+
+  <!-- ===== LOGIN SECTION ===== -->
+  <div id="loginSection" class="login-wrapper">
+    <div class="login-card-apple">
+      <div class="text-center mb-4">
+        <div style="display:inline-flex;align-items:center;gap:12px;">
+          <div style="width:48px;height:48px;border-radius:16px;background:linear-gradient(135deg,#4f8cff,#7c3aed);display:grid;place-items:center;color:white;font-size:1.4rem;">
+            <i class="fas fa-graduation-cap"></i>
+          </div>
+          <h3 style="font-weight:900;margin:0;">EduTrack Pro</h3>
+        </div>
+        <p style="opacity:0.5;font-size:0.85rem;margin-top:4px;">ICT Tuition · Student Progress</p>
+      </div>
+      <ul class="nav nav-tabs nav-fill mb-3" id="loginTab">
+        <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#studentLogin">Student</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#adminLogin">Teacher</button></li>
+      </ul>
+      <div class="tab-content">
+        <div class="tab-pane fade show active" id="studentLogin">
+          <form id="studentLoginForm">
+            <div class="mb-3"><label class="form-label fw-semibold">Student Number</label><input type="text" id="studentUser" class="form-control" placeholder="e.g. 270001" required /></div>
+            <div class="mb-3"><label class="form-label fw-semibold">Password</label><input type="password" id="studentPass" class="form-control" placeholder="Same as student number" required /></div>
+            <div class="form-check mb-3"><input class="form-check-input" type="checkbox" id="rememberMe" /><label class="form-check-label">Remember me</label></div>
+            <button type="submit" class="btn-apple btn-apple-primary w-100" style="justify-content:center;">Login →</button>
+            <div id="studentLoginError" class="text-danger mt-2 small"></div>
+          </form>
+        </div>
+        <div class="tab-pane fade" id="adminLogin">
+          <form id="adminLoginForm">
+            <div class="mb-3"><label class="form-label fw-semibold">Username</label><input type="text" id="adminUser" class="form-control" placeholder="ictadmin" required /></div>
+            <div class="mb-3"><label class="form-label fw-semibold">Password</label><input type="password" id="adminPass" class="form-control" placeholder="••••••••" required /></div>
+            <button type="submit" class="btn-apple btn-apple-primary w-100" style="justify-content:center;background:linear-gradient(135deg,#1a1a2e,#2d2d44);">Admin →</button>
+            <div id="adminLoginError" class="text-danger mt-2 small"></div>
+          </form>
+        </div>
+      </div>
+      <div class="mt-3 text-center" style="font-size:0.75rem;opacity:0.5;">Demo: any student from sheet | Admin: ictadmin / 12345678</div>
+    </div>
+  </div>
+
+  <!-- ===== PARENT VIEW ===== -->
+  <div id="parentView" style="display:none;padding:20px;max-width:800px;margin:0 auto;min-height:100vh;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;flex-wrap:wrap;gap:12px;">
+      <div><span class="parent-badge"><i class="fas fa-eye"></i> Parent View</span></div>
+      <button id="parentExitBtn" class="btn-apple btn-apple-ghost" style="font-size:0.8rem;"><i class="fas fa-arrow-left"></i> Back to Login</button>
+    </div>
+    <div id="parentContent"></div>
+  </div>
+
+  <!-- ===== APP SHELL ===== -->
+  <div id="dashboardApp" style="display:none;">
+    <div class="app-shell">
+      <div class="sidebar-overlay" id="sidebarOverlay"></div>
+      <aside class="sidebar-apple" id="sidebar">
+        <div class="brand">
+          <div class="brand-icon"><i class="fas fa-graduation-cap"></i></div>
+          <div><h1>EduTrack Pro</h1><p>ICT Tuition</p></div>
+        </div>
+        <div id="studentMenu">
+          <div style="font-size:0.65rem;text-transform:uppercase;letter-spacing:0.08em;opacity:0.4;padding:0 12px 8px;">Main</div>
+          <button class="nav-link-apple active" data-tab="lessons"><i class="fas fa-book-open"></i> Lessons</button>
+          <button class="nav-link-apple" data-tab="analytics"><i class="fas fa-chart-line"></i> Analytics</button>
+          <button class="nav-link-apple" data-tab="achievements"><i class="fas fa-trophy"></i> Achievements</button>
+          <button class="nav-link-apple" data-tab="batchinfo"><i class="fas fa-users"></i> Batch Info</button>
+          <div style="font-size:0.65rem;text-transform:uppercase;letter-spacing:0.08em;opacity:0.4;padding:16px 12px 8px;">Communication</div>
+          <button class="nav-link-apple" data-tab="announcements"><i class="fas fa-bullhorn"></i> Announcements</button>
+          <button class="nav-link-apple" data-tab="attendance"><i class="fas fa-calendar-check"></i> Attendance</button>
+        </div>
+        <div id="adminMenu" style="display:none;">
+          <div style="font-size:0.65rem;text-transform:uppercase;letter-spacing:0.08em;opacity:0.4;padding:0 12px 8px;">Admin</div>
+          <button class="nav-link-apple active" data-tab="admin-home"><i class="fas fa-chart-pie"></i> Teacher Home</button>
+          <button class="nav-link-apple" data-tab="admin-students"><i class="fas fa-user-graduate"></i> Student Analysis</button>
+          <button class="nav-link-apple" data-tab="admin-analytics"><i class="fas fa-bar-chart"></i> Class Analytics</button>
+        </div>
+        <div class="sidebar-footer">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <span id="offlineBadge" style="display:none;" class="badge-offline"><i class="fas fa-wifi-slash"></i> Offline</span>
+            <span id="syncBadge" style="font-size:0.65rem;opacity:0.5;">Last sync: —</span>
+          </div>
+          <button id="logoutSidebarBtn" class="btn-apple btn-apple-danger" style="width:100%;margin-top:12px;justify-content:center;font-size:0.8rem;padding:8px;">
+            <i class="fas fa-sign-out-alt"></i> Exit
+          </button>
+        </div>
+      </aside>
+      <div class="main-area">
+        <header class="topbar-apple">
+          <div class="d-flex align-items-center gap-2">
+            <button class="hamburger-btn" id="hamburgerBtn"><i class="fas fa-bars"></i></button>
+            <div class="page-title">
+              <h2 id="pageTitle">Lessons</h2>
+              <p class="sub" id="pageSub">Welcome back, <span id="topbarName">Student</span></p>
+            </div>
+          </div>
+          <div class="d-flex gap-2 flex-wrap">
+            <button id="darkModeToggle" class="btn-apple btn-apple-ghost" style="padding:6px 14px;font-size:0.8rem;"><i class="fas fa-moon"></i></button>
+            <button id="refreshDataBtn" class="btn-apple btn-apple-ghost" style="padding:6px 14px;font-size:0.8rem;"><i class="fas fa-sync-alt"></i></button>
+            <button id="logoutTopBtn" class="btn-apple btn-apple-danger" style="padding:6px 14px;font-size:0.8rem;"><i class="fas fa-sign-out-alt"></i></button>
+          </div>
+        </header>
+        <div class="main-content">
+          <!-- STUDENT DASHBOARD -->
+          <div id="studentDashboard">
+            <div class="glass" style="padding:16px 20px;margin-bottom:20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+              <div class="d-flex align-items-center gap-3">
+                <div class="avatar" id="avatarPlaceholder" style="width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#4f8cff,#7c3aed);display:grid;place-items:center;color:white;font-weight:700;font-size:1.2rem;">👤</div>
+                <div><h5 class="mb-0" id="studentNameCard"></h5><span class="text-muted" id="studentIdCard" style="font-size:0.85rem;"></span></div>
+              </div>
+              <div><span class="badge bg-primary" id="batchBadge"></span></div>
+              <div><i class="fas fa-star text-warning"></i> Avg: <strong id="avgCard">0%</strong> &nbsp;|&nbsp; Total: <strong id="totalCard">0</strong></div>
+            </div>
+            <div id="lessonsTab" class="tab-pane-apple active">
+              <div class="mb-3 form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="showIncompleteToggle" />
+                <label class="form-check-label">Show incomplete lessons (hidden by default)</label>
+              </div>
+              <div class="row g-3" id="lessonsGrid"></div>
+            </div>
+            <div id="analyticsTab" class="tab-pane-apple">
+              <div class="row g-4">
+                <div class="col-lg-7"><div class="glass p-3"><canvas id="lineChartMarks" height="280"></canvas></div></div>
+                <div class="col-lg-5">
+                  <div class="glass p-3 mb-3"><h6><i class="fas fa-fire text-orange"></i> Strong Areas</h6><div id="strongAreas"></div></div>
+                  <div class="glass p-3 mb-3"><h6><i class="fas fa-exclamation-triangle text-red"></i> Needs Improvement</h6><div id="weakAreas"></div></div>
+                  <div class="glass p-3"><h6><i class="fas fa-chart-simple text-brand"></i> Weekly Trend</h6><div id="weeklyTrendWrap"><canvas id="weeklyTrendChart" height="120"></canvas></div></div>
+                </div>
+              </div>
+            </div>
+            <div id="achievementsTab" class="tab-pane-apple">
+              <div class="glass p-4"><h5><i class="fas fa-trophy"></i> Your Badges</h5><div id="badgeContainer" class="d-flex flex-wrap gap-2 mt-3"></div></div>
+            </div>
+            <div id="batchinfoTab" class="tab-pane-apple">
+              <div class="glass p-4"><h5><i class="fas fa-users"></i> Batch Statistics</h5><div id="batchStats" class="mt-3"></div></div>
+            </div>
+            <div id="announcementsTab" class="tab-pane-apple">
+              <div class="glass p-4"><h5><i class="fas fa-bullhorn"></i> Announcements</h5><div id="announcementsList" class="mt-3"></div></div>
+            </div>
+            <div id="attendanceTab" class="tab-pane-apple">
+              <div class="glass p-4"><h5><i class="fas fa-calendar-check"></i> Attendance</h5><div id="attendanceList" class="mt-3"></div></div>
+            </div>
+          </div>
+          <!-- ADMIN DASHBOARD -->
+          <div id="adminDashboard" style="display:none;">
+            <div id="admin-homeTab" class="tab-pane-apple active">
+              <div class="stat-grid">
+                <div class="stat-item"><div class="stat-icon">👨‍🎓</div><div class="stat-value" id="totalStudentsCount">0</div><div class="stat-label">Total Students</div></div>
+                <div class="stat-item"><div class="stat-icon">📊</div><div class="stat-value" id="classAvgScore">0%</div><div class="stat-label">Class Average</div></div>
+                <div class="stat-item"><div class="stat-icon">🏆</div><div class="stat-value" id="highestScore">0%</div><div class="stat-label">Highest Score</div></div>
+                <div class="stat-item"><div class="stat-icon">📉</div><div class="stat-value" id="lowestScore">0%</div><div class="stat-label">Lowest Score</div></div>
+              </div>
+              <div class="glass p-4 text-center mb-4">
+                <div style="font-size:0.85rem;opacity:0.6;font-weight:500;letter-spacing:0.04em;text-transform:uppercase;">📅 Exam Countdown</div>
+                <div class="countdown-big" id="examCountdown">--</div>
+                <div style="font-size:0.75rem;opacity:0.5;margin-top:4px;">Until 2026 OL ICT Paper</div>
+              </div>
+              <div class="glass p-4">
+                <h6><i class="fas fa-exclamation-circle text-red"></i> Students Needing Attention</h6>
+                <div id="attentionList" class="mt-2"></div>
+              </div>
+            </div>
+            <div id="admin-studentsTab" class="tab-pane-apple">
+              <div class="glass p-4 mb-4">
+                <div class="d-flex flex-wrap gap-3 align-items-center">
+                  <input type="text" id="studentSearch" class="search-apple" placeholder="Search student by name or ID..." />
+                  <button id="printReportBtn" class="btn-apple btn-apple-ghost"><i class="fas fa-print"></i> Print Report</button>
+                  <button id="exportCsvBtn" class="btn-apple btn-apple-success"><i class="fas fa-file-csv"></i> Export CSV</button>
+                </div>
+              </div>
+              <div class="glass p-4" style="overflow-x:auto;">
+                <table class="table-apple" id="adminTable">
+                  <thead><tr><th>ID</th><th>Name</th><th>Batch</th><th>Avg</th><th>Total</th><th>Completed</th><th>Status</th><th>Action</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+            <div id="admin-analyticsTab" class="tab-pane-apple">
+              <div class="row g-4">
+                <div class="col-lg-6"><div class="glass p-4"><h6>📊 Lesson Difficulty Ranking</h6><div id="lessonDifficultyList" class="mt-2"></div></div></div>
+                <div class="col-lg-6"><div class="glass p-4"><h6>📈 Most Improved Students</h6><div id="mostImprovedList" class="mt-2"></div></div></div>
+                <div class="col-12"><div class="glass p-4"><h6>🏆 Top 10 Leaderboard</h6><div id="leaderboardList" class="mt-2"></div></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <nav class="bottom-nav" id="bottomNav">
+      <button class="nav-item active" data-tab="lessons"><i class="fas fa-book-open"></i><span>Lessons</span></button>
+      <button class="nav-item" data-tab="analytics"><i class="fas fa-chart-line"></i><span>Analytics</span></button>
+      <button class="nav-item" data-tab="achievements"><i class="fas fa-trophy"></i><span>Badges</span></button>
+      <button class="nav-item" data-tab="batchinfo"><i class="fas fa-users"></i><span>Batch</span></button>
+      <button class="nav-item" data-tab="announcements"><i class="fas fa-bullhorn"></i><span>News</span></button>
+    </nav>
+  </div>
+
+  <!-- ===== MODALS ===== -->
+  <div class="modal fade" id="lessonModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content" style="background:var(--card);border-radius:20px;border:none;"><div class="modal-header border-0"><h5 class="modal-title">Lesson Details</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body" id="lessonModalBody"></div><div class="modal-footer border-0"><button class="btn-apple btn-apple-primary practiceMcqBtn">Practice MCQ</button><button class="btn-apple btn-apple-ghost" data-bs-dismiss="modal">Close</button></div></div></div></div>
+  <div class="modal fade" id="studentPreviewModal" tabindex="-1"><div class="modal-dialog modal-xl"><div class="modal-content" style="background:var(--card);border-radius:20px;border:none;"><div class="modal-header border-0"><h5>Student Progress</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body" id="previewBody"></div><div class="modal-footer border-0"><button class="btn-apple btn-apple-ghost" data-bs-dismiss="modal">Close</button></div></div></div></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+  </script>
+  <script>
+    // ============================================================
+    //  COMPLETE JAVASCRIPT — Apple‑style EduTrack Pro
+    //  FIXED: Infinite loading on teacher "View" button
+    // ============================================================
+
+    // ---------- GLOBALS ----------
+    let globalStudents = [];
+    let currentStudent = null;
+    let currentTab = "lessons";
+    let showIncomplete = false;
+    let darkMode = localStorage.getItem("darkMode") === "true";
+    let isAdmin = false;
+    let weeklyChart = null,
+      lineMarksChart = null;
+    let batchLineChart = null,
+      batchDonutChart = null;
+    let previewChart = null; // CHART INSTANCE FOR PREVIEW MODAL
+    let lastSync = localStorage.getItem("lastSync") || null;
+    let isOffline = false;
+    let studentSearchTerm = "";
+    let currentBatchFilter = "all";
+
+    // ---------- CONSTANTS ----------
+    const CSV_URL =
+      "https://docs.google.com/spreadsheets/d/e/2PACX-1vTlFXHZhYmEFLl8FXlXzHgo5YfVV9BLLEDF6w-yAiDAKOmI7gD64K2w2bGsoM_8etaTL3-9DD8avF1s/pub?gid=0&single=true&output=csv";
+    const PROXY = "https://api.allorigins.win/raw?url=";
+    const CACHE_KEY = "edutrack_students_v4";
+    const CACHE_TIME = "edutrack_time_v4";
+    const WEEKLY_KEY = "weekly_";
+    const LAST_STUDENT_KEY = "lastStudent";
+    const THEME_KEY = "darkMode";
+
+    const mockAnnouncements = [
+      { title: "Lesson 1 Paper", message: "Complete lesson 1 paper before next class", date: "6/13/2026",
+      audience: "All" },
+      { title: "ICT Quiz", message: "Online quiz this Saturday at 10am", date: "6/15/2026", audience: "2027 Batch" },
+      { title: "Project Submission", message: "Submit group project by June 20", date: "6/10/2026", audience: "All" }
+    ];
+    const mockAttendance = [
+      { date: "6/13/2026", status: "Present" },
+      { date: "6/10/2026", status: "Present" },
+      { date: "6/06/2026", status: "Absent" },
+      { date: "6/03/2026", status: "Present" }
+    ];
+
+    // ---------- HELPERS ----------
+    function escapeHtml(s) { return String(s).replace(/[&<>"]/g, function(m) { if (m === '&') return '&amp;'; if (m === '<') return '&lt;'; if (m === '>') return '&gt;'; if (m === '"') return '&quot;'; return m; }); }
+
+    function showToast(msg, type = "info") {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = "toast-apple " + type;
+      el.classList.add("show");
+      clearTimeout(el._timeout);
+      el._timeout = setTimeout(() => el.classList.remove("show"), 3000);
+    }
+
+    function fireConfetti(count = 80) {
+      const colors = ["#4f8cff", "#34c759", "#ff9500", "#ff3b30", "#7c3aed", "#ff6b6b"];
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement("div");
+        el.className = "confetti-piece";
+        el.style.left = Math.random() * 100 + "vw";
+        el.style.top = "-10px";
+        el.style.background = colors[Math.floor(Math.random() * colors.length)];
+        el.style.width = (Math.random() * 8 + 4) + "px";
+        el.style.height = (Math.random() * 8 + 4) + "px";
+        el.style.borderRadius = Math.random() > 0.5 ? "50%" : "2px";
+        el.style.animationDuration = (Math.random() * 2 + 1.5) + "s";
+        el.style.animationDelay = (Math.random() * 0.8) + "s";
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 3500);
+      }
+    }
+
+    function getBatch(id) { const p = id.slice(0, 2); if (p === "26") return "2026 OL Batch"; if (p === "27") return "2027 OL Batch"; if (p === "28") return "2028 OL Batch"; return "Future Batch"; }
+
+    function computeStats(student) {
+      const comp = student.lessons.filter(l => l.completed).length;
+      const totalMarks = student.lessons.reduce((a, b) => a + b.mark, 0);
+      const avgScore = comp ? Math.round(totalMarks / 15) : 0;
+      return { completedLessons: comp, overallAvg: student.avg || avgScore, totalScore: student.total || totalMarks };
+    }
+
+    function updateWeeklyTrend(sid, avg) {
+      const key = WEEKLY_KEY + sid;
+      let arr = JSON.parse(localStorage.getItem(key) || "[]");
+      const today = new Date().toISOString().slice(0, 10);
+      if (arr.length === 0) arr.push({ date: today, score: avg });
+      else { const last = arr[arr.length - 1]; if (last.date === today) last.score = avg;
+        else arr.push({ date: today, score: avg }); }
+      while (arr.length > 7) arr.shift();
+      localStorage.setItem(key, JSON.stringify(arr));
+      return arr;
+    }
+
+    function animateCounter(el, target, suffix = "", duration = 800) {
+      const start = 0;
+      const startTime = performance.now();
+      const update = (t) => {
+        const progress = Math.min(1, (t - startTime) / duration);
+        const current = Math.floor(progress * (target - start) + start);
+        el.textContent = current + suffix;
+        if (progress < 1) requestAnimationFrame(update);
+        else el.textContent = target + suffix;
+      };
+      requestAnimationFrame(update);
+    }
+
+    // ---------- FETCH & LOAD ----------
+    async function fetchCSV() {
+      try { const r = await fetch(CSV_URL, { cache: "no-store" }); if (r.ok) return await r.text(); } catch (e) {}
+      const r2 = await fetch(PROXY + encodeURIComponent(CSV_URL), { cache: "no-store" });
+      if (!r2.ok) throw new Error("fetch failed");
+      return await r2.text();
+    }
+
+    async function loadSheetData(force = false) {
+      if (!force) {
+        const cached = localStorage.getItem(CACHE_KEY);
+        const cacheTime = localStorage.getItem(CACHE_TIME);
+        if (cached && cacheTime && (Date.now() - parseInt(cacheTime) < 3600000)) {
+          globalStudents = JSON.parse(cached);
+          lastSync = cacheTime;
+          localStorage.setItem("lastSync", lastSync);
+          updateSyncBadge();
+          return true;
+        }
+      }
+      try {
+        showToast("Loading data...", "info");
+        const csv = await fetchCSV();
+        const rows = csv.split(/\r?\n/).filter(r => r.trim());
+        if (rows.length < 2) throw new Error("No data");
+        const headers = rows[0].split(",").map(h => h.trim().toUpperCase());
+        const lessonNames = [],
+          markIdx = [];
+        for (let i = 2; i < headers.length; i += 2) {
+          if (headers[i] && headers[i].startsWith("L")) { lessonNames.push(headers[i]);
+            markIdx.push(i + 1); }
+        }
+        while (lessonNames.length < 15) { lessonNames.push(`Lesson ${lessonNames.length + 1}`);
+          markIdx.push(-1); }
+        let totalCol = headers.findIndex(h => h === "AG" || h === "TOTAL");
+        let avgCol = headers.findIndex(h => h === "AH" || h === "AVERAGE");
+        if (totalCol === -1) totalCol = headers.length - 2;
+        if (avgCol === -1) avgCol = headers.length - 1;
+        const students = [];
+        for (let r = 1; r < rows.length; r++) {
+          const cols = rows[r].split(",").map(c => c.trim());
+          if (cols.length < 2) continue;
+          const sid = cols[0],
+            name = cols[1] || "Student";
+          const lessons = [];
+          for (let l = 0; l < 15; l++) {
+            let mark = 0;
+            const idx = markIdx[l];
+            if (idx !== -1 && idx < cols.length) { mark = parseInt(cols[idx], 10); if (isNaN(mark)) mark = 0; }
+            mark = Math.min(100, Math.max(0, mark));
+            lessons.push({ lessonNumber: l + 1, lessonTitle: lessonNames[l], mark, completed: mark > 0 });
+          }
+          let total = (totalCol !== -1 && totalCol < cols.length) ? parseFloat(cols[totalCol]) : 0;
+          let avg = (avgCol !== -1 && avgCol < cols.length) ? parseFloat(cols[avgCol]) : 0;
+          if (isNaN(total)) total = 0;
+          if (isNaN(avg)) avg = 0;
+          students.push({ studentID: sid, name, lessons, total: Math.round(total), avg: Math.round(avg) });
+        }
+        if (students.length === 0) throw new Error("No students");
+        globalStudents = students;
+        localStorage.setItem(CACHE_KEY, JSON.stringify(students));
+        const now = Date.now().toString();
+        localStorage.setItem(CACHE_TIME, now);
+        localStorage.setItem("lastSync", now);
+        lastSync = now;
+        isOffline = false;
+        updateSyncBadge();
+        showToast(`✅ Loaded ${students.length} students`, "success");
+        return true;
+      } catch (err) {
+        console.error(err);
+        isOffline = true;
+        updateSyncBadge();
+        showToast("⚠️ Using fallback demo data", "error");
+        globalStudents = [
+          { studentID: "270001", name: "Kasun Perera", avg: 78, total: 1120, lessons: Array.from({ length: 15 }, (_, i) => ({ lessonNumber: i + 1, lessonTitle: `Lesson ${i + 1}`, mark: 75 + (i % 25), completed: true })) },
+          { studentID: "270002", name: "Nimali Silva", avg: 82, total: 1180, lessons: Array.from({ length: 15 }, (_, i) => ({ lessonNumber: i + 1, lessonTitle: `Lesson ${i + 1}`, mark: 85 - (i % 20), completed: i < 12 })) },
+          { studentID: "280001", name: "Amal Perera", avg: 65, total: 950, lessons: Array.from({ length: 15 }, (_, i) => ({ lessonNumber: i + 1, lessonTitle: `Lesson ${i + 1}`, mark: 60 + (i % 30), completed: i < 8 })) },
+          { studentID: "270003", name: "Dilshan Rajapaksa", avg: 45, total: 680, lessons: Array.from({ length: 15 }, (_, i) => ({ lessonNumber: i + 1, lessonTitle: `Lesson ${i + 1}`, mark: 40 + (i % 20), completed: i < 6 })) }
+        ];
+        return false;
+      }
+    }
+
+    function updateSyncBadge() {
+      const badge = document.getElementById("syncBadge");
+      const offline = document.getElementById("offlineBadge");
+      if (lastSync) { const d = new Date(parseInt(lastSync)); badge.textContent = "Last sync: " + d.toLocaleString(); } else { badge
+          .textContent = "Last sync: —"; }
+      if (isOffline) { offline.style.display = "inline-flex"; } else { offline.style.display = "none"; }
+    }
+
+    // ---------- STUDENT RENDER ----------
+    function renderStudentDashboard() {
+      if (!currentStudent) return;
+      const stats = computeStats(currentStudent);
+      const batch = getBatch(currentStudent.studentID);
+      document.getElementById("studentNameCard").textContent = currentStudent.name;
+      document.getElementById("studentIdCard").textContent = "ID: " + currentStudent.studentID;
+      document.getElementById("batchBadge").textContent = batch;
+      document.getElementById("avgCard").textContent = stats.overallAvg + "%";
+      document.getElementById("totalCard").textContent = stats.totalScore;
+      document.getElementById("avatarPlaceholder").textContent = currentStudent.name.charAt(0).toUpperCase();
+      document.getElementById("topbarName").textContent = currentStudent.name;
+
+      let filtered = showIncomplete ? currentStudent.lessons : currentStudent.lessons.filter(l => l.completed);
+      document.getElementById("lessonsGrid").innerHTML = filtered.map(l => `
+            <div class="col-md-4 col-sm-6">
+              <div class="lesson-card-apple ${l.completed ? 'completed' : ''}" data-lesson='${JSON.stringify(l)}'>
+                <div style="display:flex;justify-content:space-between;align-items:start;">
+                  <div><b>L${l.lessonNumber}</b> ${escapeHtml(l.lessonTitle)}</div>
+                  <span>${l.mark >= 85 ? '🎯' : l.mark >= 70 ? '👍' : '📘'}</span>
+                </div>
+                <div style="font-size:1.2rem;font-weight:700;margin:4px 0;">${l.mark}%</div>
+                <div class="progress-bar"><div class="fill" style="width:${l.mark}%;"></div></div>
+                <div style="font-size:0.75rem;opacity:0.6;margin-top:4px;">${l.completed ? '✅ Completed' : '⚪ Not Started'}</div>
+              </div>
+            </div>
+          `).join("");
+
+      document.querySelectorAll(".lesson-card-apple").forEach(c => {
+        c.addEventListener("click", function() {
+          const ls = JSON.parse(this.dataset.lesson);
+          document.getElementById("lessonModalBody").innerHTML = `
+              <h5>${ls.lessonTitle}</h5>
+              <p>Score: <strong>${ls.mark}%</strong></p>
+              <p>Status: ${ls.completed ? '✅ Completed' : '⚪ Not started'}</p>
+              <div class="progress-bar" style="height:6px;"><div class="fill" style="width:${ls.mark}%;"></div></div>
+              <p class="mt-3" style="opacity:0.6;font-size:0.85rem;">${ls.completed ? 'Great work! Try the advanced practice.' : 'Focus on this lesson to improve your score.'}</p>
+            `;
+          new bootstrap.Modal(document.getElementById("lessonModal")).show();
+          document.querySelector(".practiceMcqBtn").onclick = () => showToast(`Starting ${ls.lessonTitle} practice`,
+          "info");
+        });
+      });
+
+      const marks = currentStudent.lessons.map(l => l.mark);
+      if (lineMarksChart) lineMarksChart.destroy();
+      const ctx = document.getElementById("lineChartMarks")?.getContext("2d");
+      if (ctx) {
+        lineMarksChart = new Chart(ctx, {
+          type: "line",
+          data: {
+            labels: currentStudent.lessons.map((_, i) => `L${i + 1}`),
+            datasets: [{ label: "Marks", data: marks, borderColor: "#4f8cff", backgroundColor: "rgba(79,140,255,0.1)",
+              fill: true, tension: 0.4, pointRadius: 4 }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+        });
+      }
+
+      const sorted = [...currentStudent.lessons].sort((a, b) => b.mark - a.mark);
+      document.getElementById("strongAreas").innerHTML = sorted.slice(0, 2).map(l =>
+        `<div style="padding:4px 0;">${l.lessonTitle}: <strong>${l.mark}%</strong></div>`).join("");
+      document.getElementById("weakAreas").innerHTML = sorted.slice(-3).filter(l => l.mark < 70).slice(0, 2).map(l =>
+        `<div style="padding:4px 0;">${l.lessonTitle}: <strong>${l.mark}%</strong></div>`).join("") ||
+      "✅ All lessons above 70%";
+
+      const weekly = updateWeeklyTrend(currentStudent.studentID, stats.overallAvg);
+      const wrap = document.getElementById("weeklyTrendWrap");
+      if (wrap) wrap.innerHTML = '<canvas id="weeklyTrendCanvas" height="120"></canvas>';
+      if (weeklyChart) weeklyChart.destroy();
+      const wctx = document.getElementById("weeklyTrendCanvas")?.getContext("2d");
+      if (wctx) {
+        weeklyChart = new Chart(wctx, {
+          type: "line",
+          data: {
+            labels: weekly.map(w => w.date.slice(5)),
+            datasets: [{ label: "Avg", data: weekly.map(w => w.score), borderColor: "#34c759", tension: 0.3,
+              pointRadius: 3 }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+        });
+      }
+
+      const badges = [];
+      let newBadge = false;
+      if (stats.completedLessons >= 1) { badges.push("🏆 First Lesson"); if (stats.completedLessons === 1) newBadge = true; }
+      if (stats.completedLessons >= 5) { badges.push("🔥 Streak 5"); if (stats.completedLessons === 5) newBadge = true; }
+      if (stats.overallAvg >= 85) { badges.push("⭐ Top Performer"); if (stats.overallAvg >= 85 && !localStorage.getItem(
+          "badge_top_" + currentStudent.studentID)) { newBadge = true;
+          localStorage.setItem("badge_top_" + currentStudent.studentID, "1"); } }
+      if (stats.completedLessons === 15) { badges.push("🚀 ICT Master"); if (stats.completedLessons === 15 && !localStorage
+          .getItem("badge_master_" + currentStudent.studentID)) { newBadge = true;
+          localStorage.setItem("badge_master_" + currentStudent.studentID, "1"); } }
+      if (badges.length === 0) badges.push("🌱 Starting journey");
+      document.getElementById("badgeContainer").innerHTML = badges.map(b =>
+        `<span class="badge bg-warning text-dark p-2" style="font-size:0.85rem;">${b}</span>`).join("");
+      if (newBadge) { fireConfetti(100);
+        showToast("🎉 New achievement unlocked!", "success"); }
+
+      const sameBatch = globalStudents.filter(s => getBatch(s.studentID) === batch);
+      const batchAvg = sameBatch.reduce((a, b) => a + b.avg, 0) / sameBatch.length;
+      const rankInBatch = sameBatch.sort((a, b) => b.avg - a.avg).findIndex(s => s.studentID === currentStudent.studentID) + 1;
+      document.getElementById("batchStats").innerHTML = `
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;">
+            <div class="glass p-3 text-center"><div style="font-size:0.7rem;opacity:0.6;">Students</div><div style="font-size:1.6rem;font-weight:700;">${sameBatch.length}</div></div>
+            <div class="glass p-3 text-center"><div style="font-size:0.7rem;opacity:0.6;">Batch Avg</div><div style="font-size:1.6rem;font-weight:700;">${batchAvg.toFixed(1)}%</div></div>
+            <div class="glass p-3 text-center"><div style="font-size:0.7rem;opacity:0.6;">Your Rank</div><div style="font-size:1.6rem;font-weight:700;">#${rankInBatch}</div></div>
+          </div>
+        `;
+      document.getElementById("announcementsList").innerHTML = mockAnnouncements.map(a =>
+        `<div class="announcement-item"><strong>${escapeHtml(a.title)}</strong><br>${escapeHtml(a.message)}<br><span style="font-size:0.75rem;opacity:0.6;">${a.date} · ${a.audience}</span></div>`
+        ).join("");
+      document.getElementById("attendanceList").innerHTML = mockAttendance.map(a =>
+        `<div class="attendance-item"><i class="fas ${a.status === 'Present' ? 'fa-check-circle text-green' : 'fa-times-circle text-red'}"></i> ${a.date} — ${a.status}</div>`
+        ).join("");
+    }
+
+    // ---------- ADMIN RENDER ----------
+    function renderAdminDashboard() {
+      if (!globalStudents.length) return;
+      const allStats = globalStudents.map(s => ({ ...s, stats: computeStats(s) }));
+      const total = allStats.length;
+      const classAvg = allStats.reduce((a, b) => a + b.avg, 0) / total;
+      const highest = Math.max(...allStats.map(s => s.avg));
+      const lowest = Math.min(...allStats.map(s => s.avg));
+      const completed = allStats.filter(s => s.stats.completedLessons === 15).length;
+      const els = [
+        { id: "totalStudentsCount", val: total, suffix: "" },
+        { id: "classAvgScore", val: Math.round(classAvg), suffix: "%" },
+        { id: "highestScore", val: Math.round(highest), suffix: "%" },
+        { id: "lowestScore", val: Math.round(lowest), suffix: "%" }
+      ];
+      els.forEach(e => { const el = document.getElementById(e.id); if (el) animateCounter(el, e.val, e.suffix); });
+
+      const examDate = new Date(2026, 10, 15);
+      const now = new Date();
+      const diff = examDate - now;
+      if (diff > 0) { const days = Math.floor(diff / (1000 * 60 * 60 * 24)); const hours = Math.floor((diff % (1000 * 60 *
+          60 * 24)) / (1000 * 60 * 60)); document.getElementById("examCountdown").textContent = `${days}d ${hours}h`; } else { document
+          .getElementById("examCountdown").textContent = "🎉 Exam done!"; }
+
+      const attention = allStats.filter(s => s.avg < 50 || s.stats.completedLessons < 3).slice(0, 5);
+      document.getElementById("attentionList").innerHTML = attention.length ? attention.map(s =>
+        `<div style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.04);">${escapeHtml(s.name)} (${s.studentID}) — Avg: ${s.avg}%</div>`
+        ).join("") : "<div style='padding:8px 0;opacity:0.6;'>🎉 All students are on track!</div>";
+
+      const search = document.getElementById("studentSearch")?.value.toLowerCase() || "";
+      let filtered = allStats.filter(s => s.name.toLowerCase().includes(search) || s.studentID.includes(search));
+      const tbody = document.querySelector("#adminTable tbody");
+      tbody.innerHTML = filtered.map(s => {
+        const status = s.stats.completedLessons === 15 ? "✅ Completed" : "⚠️ Incomplete";
+        return `<tr><td>${s.studentID}</td><td>${escapeHtml(s.name)}</td><td>${getBatch(s.studentID)}</td><td>${s.avg}%</td><td>${s.total}</td><td>${s.stats.completedLessons}/15</td><td>${status}</td><td><button class="btn-apple btn-apple-ghost view-student" style="padding:4px 12px;font-size:0.75rem;" data-id="${s.studentID}">View</button></td></tr>`;
+      }).join("");
+
+      document.querySelectorAll(".view-student").forEach(btn => {
+        btn.addEventListener("click", function() {
+          const sid = this.dataset.id;
+          const stud = globalStudents.find(s => s.studentID === sid);
+          if (stud) showStudentPreview(stud);
+        });
+      });
+
+      const lessonAvg = Array(15).fill(0);
+      globalStudents.forEach(s => s.lessons.forEach((l, i) => lessonAvg[i] += l.mark));
+      const lessonRank = lessonAvg.map((v, i) => ({ lesson: i + 1, title: globalStudents[0]?.lessons[i]?.lessonTitle ||
+          `Lesson ${i+1}`, avg: v / globalStudents.length }));
+      lessonRank.sort((a, b) => b.avg - a.avg);
+      document.getElementById("lessonDifficultyList").innerHTML = lessonRank.map((l, idx) =>
+        `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.04);">
+            <span>${idx+1}. ${l.title}</span>
+            <span style="font-weight:600;">${l.avg.toFixed(1)}% ${l.avg < 55 ? '⚠️' : ''}</span>
+          </div>`
+      ).join("");
+
+      const improved = allStats.map(s => {
+        const key = WEEKLY_KEY + s.studentID;
+        const data = JSON.parse(localStorage.getItem(key) || "[]");
+        if (data.length >= 2) { const first = data[0]?.score || s.avg; const last = data[data.length - 1]?.score || s
+            .avg; return { ...s, improvement: last - first }; }
+        return { ...s, improvement: 0 };
+      }).sort((a, b) => b.improvement - a.improvement).slice(0, 5);
+      document.getElementById("mostImprovedList").innerHTML = improved.length ? improved.map((s, i) =>
+        `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.04);">
+            <span>${i+1}. ${escapeHtml(s.name)}</span>
+            <span style="color:${s.improvement > 0 ? 'var(--green)' : 'var(--orange)'};">${s.improvement > 0 ? '+' : ''}${s.improvement.toFixed(1)}%</span>
+          </div>`
+      ).join("") : "<div style='opacity:0.6;'>Insufficient trend data yet.</div>";
+
+      const leaderboard = allStats.sort((a, b) => b.avg - a.avg).slice(0, 10);
+      const medals = ["🥇", "🥈", "🥉", "4️⃣", "5️⃣", "6️⃣", "7️⃣", "8️⃣", "9️⃣", "🔟"];
+      document.getElementById("leaderboardList").innerHTML = leaderboard.map((s, i) =>
+        `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.04);">
+            <span><span style="font-size:1.2rem;">${medals[i] || '📌'}</span> ${escapeHtml(s.name)}</span>
+            <span style="font-weight:700;">${s.avg}%</span>
+          </div>`
+      ).join("");
+      localStorage.setItem("lastOpenedStudent", currentStudent?.studentID || "");
+    }
+
+    // ============================================================
+    // FIX: showStudentPreview — properly handles chart lifecycle
+    // ============================================================
+    function showStudentPreview(student) {
+      // Destroy any existing preview chart FIRST
+      if (previewChart) {
+        try {
+          previewChart.destroy();
+        } catch (e) { /* ignore */ }
+        previewChart = null;
+      }
+
+      const stats = computeStats(student);
+      const marks = student.lessons.map(l => l.mark);
+      const modalBody = document.getElementById("previewBody");
+      const canvasId = 'previewCanvas_' + Date.now();
+
+      modalBody.innerHTML = `
+        <h4>${escapeHtml(student.name)} (${student.studentID})</h4>
+        <p>Average: <strong>${stats.overallAvg}%</strong> · Total: ${stats.totalScore} · Completed: ${stats.completedLessons}/15</p>
+        <div style="position:relative;height:200px;"><canvas id="${canvasId}"></canvas></div>
+        <div class="mt-3">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="previewHideIncomplete" />
+            <label>Hide incomplete lessons</label>
+          </div>
+          <div id="previewLessonsList" class="row g-2 mt-2"></div>
+        </div>
+      `;
+
+      // Small delay to ensure DOM is ready
+      setTimeout(() => {
+        const canvas = document.getElementById(canvasId);
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        previewChart = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: student.lessons.map((_, i) => `L${i + 1}`),
+            datasets: [{
+              label: 'Marks',
+              data: marks,
+              borderColor: '#4f8cff',
+              backgroundColor: 'rgba(79,140,255,0.1)',
+              fill: true,
+              tension: 0.3,
+              pointRadius: 4,
+              pointBackgroundColor: '#4f8cff'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: function(context) {
+                    return context.parsed.y + '%';
+                  }
+                }
+              }
+            },
+            scales: {
+              y: {
+                min: 0,
+                max: 100,
+                grid: { color: 'rgba(0,0,0,0.05)' }
+              }
+            }
+          }
+        });
+      }, 100);
+
+      // Handle "hide incomplete" toggle
+      const hideCb = document.getElementById("previewHideIncomplete");
+      // Remove any old listeners by cloning
+      const newHideCb = hideCb.cloneNode(true);
+      hideCb.parentNode.replaceChild(newHideCb, hideCb);
+
+      function renderPreviewLessons() {
+        const filtered = student.lessons.filter(l => !newHideCb.checked || l.completed);
+        const container = document.getElementById("previewLessonsList");
+        if (!container) return;
+        container.innerHTML = filtered.map(l =>
+          `<div class="col-md-4"><div class="glass p-2" style="border-radius:8px;padding:8px 12px;">L${l.lessonNumber}: ${l.mark}% ${l.completed ? '✅' : '⚪'}</div></div>`
+        ).join("");
+      }
+      newHideCb.addEventListener('change', renderPreviewLessons);
+      renderPreviewLessons();
+
+      // Clean up chart when modal is hidden
+      const modalElement = document.getElementById("studentPreviewModal");
+      // Remove any previous listener to avoid duplicates
+      modalElement.removeEventListener('hidden.bs.modal', modalElement._cleanup);
+      const cleanup = function() {
+        if (previewChart) {
+          try {
+            previewChart.destroy();
+          } catch (e) { /* ignore */ }
+          previewChart = null;
+        }
+        modalElement.removeEventListener('hidden.bs.modal', cleanup);
+      };
+      modalElement._cleanup = cleanup;
+      modalElement.addEventListener('hidden.bs.modal', cleanup);
+
+      new bootstrap.Modal(modalElement).show();
+    }
+
+    // ---------- LOGOUT ----------
+    function logout() {
+      [weeklyChart, lineMarksChart, batchLineChart, batchDonutChart, previewChart].forEach(c => {
+        if (c) { try { c.destroy(); } catch (e) {} }
+      });
+      weeklyChart = lineMarksChart = batchLineChart = batchDonutChart = previewChart = null;
+      document.querySelectorAll('.modal-backdrop').forEach(b => b.remove());
+      document.body.classList.remove('modal-open');
+      document.body.style.overflow = '';
+      document.getElementById("dashboardApp").style.display = "none";
+      document.getElementById("loginSection").style.display = "flex";
+      document.getElementById("parentView").style.display = "none";
+      document.getElementById("studentUser").value = "";
+      document.getElementById("studentPass").value = "";
+      document.getElementById("adminUser").value = "";
+      document.getElementById("adminPass").value = "";
+      document.querySelectorAll('.toast').forEach(t => t.remove());
+      currentStudent = null;
+      isAdmin = false;
+    }
+
+    // ---------- SWITCH TAB ----------
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-pane-apple').forEach(p => p.classList.remove('active'));
+      const target = document.getElementById(tab + 'Tab');
+      if (target) target.classList.add('active');
+      document.querySelectorAll('.nav-link-apple').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll(`.nav-link-apple[data-tab="${tab}"]`).forEach(btn => btn.classList.add('active'));
+      document.querySelectorAll('.bottom-nav .nav-item').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll(`.bottom-nav .nav-item[data-tab="${tab}"]`).forEach(btn => btn.classList.add('active'));
+
+      const titles = {
+        lessons: 'Lessons',
+        analytics: 'Progress Analytics',
+        achievements: 'Achievements',
+        batchinfo: 'Batch Info',
+        announcements: 'Announcements',
+        attendance: 'Attendance',
+        'admin-home': 'Teacher Home',
+        'admin-students': 'Student Analysis',
+        'admin-analytics': 'Class Analytics'
+      };
+      document.getElementById('pageTitle').textContent = titles[tab] || 'Dashboard';
+      if (tab.startsWith('admin-')) { renderAdminDashboard(); } else { renderStudentDashboard(); }
+      closeSidebar();
+    }
+
+    // ---------- SIDEBAR TOGGLE ----------
+    function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open');
+      document.getElementById('sidebarOverlay').classList.toggle('open'); }
+
+    function closeSidebar() { document.getElementById('sidebar').classList.remove('open');
+      document.getElementById('sidebarOverlay').classList.remove('open'); }
+
+    // ---------- THEME ----------
+    function applyTheme() {
+      if (darkMode) { document.body.classList.add('dark');
+        document.getElementById('darkModeToggle').innerHTML = '<i class="fas fa-sun"></i>'; } else { document.body.classList
+          .remove('dark');
+        document.getElementById('darkModeToggle').innerHTML = '<i class="fas fa-moon"></i>'; }
+      localStorage.setItem(THEME_KEY, darkMode);
+    }
+
+    // ---------- EXPORT CSV ----------
+    function exportCSV() {
+      const rows = [
+        ["StudentID", "Name", "Batch", "Average", "Total", "Completed", "Status"]
+      ];
+      globalStudents.forEach(s => {
+        const st = computeStats(s);
+        rows.push([s.studentID, s.name, getBatch(s.studentID), st.overallAvg, st.totalScore, st.completedLessons + "/15",
+          st.completedLessons === 15 ? "Completed" : "Incomplete"
+        ]);
+      });
+      const csv = rows.map(r => r.join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "student_report.csv";
+      a.click();
+      showToast("CSV exported", "success");
+    }
+
+    function printReport() { window.print(); }
+
+    // ---------- PARENT VIEW ----------
+    function renderParentView(studentId) {
+      const student = globalStudents.find(s => s.studentID === studentId);
+      if (!student) {
+        document.getElementById("parentContent").innerHTML =
+          `<div class="glass p-5 text-center"><h4>Student not found</h4><p style="opacity:0.6;">Please check the ID and try again.</p></div>`;
+        return;
+      }
+      const stats = computeStats(student);
+      const batch = getBatch(student.studentID);
+      const marks = student.lessons.map(l => l.mark);
+      document.getElementById("parentContent").innerHTML = `
+          <div class="glass p-4 mb-4">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+              <div><h3>${escapeHtml(student.name)}</h3><p style="opacity:0.6;">${student.studentID} · ${batch}</p></div>
+              <div><span class="badge bg-primary" style="font-size:1rem;padding:8px 16px;">Avg: ${stats.overallAvg}%</span></div>
+            </div>
+          </div>
+          <div class="row g-3 mb-4">
+            <div class="col-md-4"><div class="glass p-3 text-center"><div style="opacity:0.6;">Lessons Completed</div><div style="font-size:2rem;font-weight:700;">${stats.completedLessons}/15</div></div></div>
+            <div class="col-md-4"><div class="glass p-3 text-center"><div style="opacity:0.6;">Total Marks</div><div style="font-size:2rem;font-weight:700;">${stats.totalScore}</div></div></div>
+            <div class="col-md-4"><div class="glass p-3 text-center"><div style="opacity:0.6;">Rank in Batch</div><div style="font-size:2rem;font-weight:700;">#${globalStudents.filter(s=>getBatch(s.studentID)===batch).sort((a,b)=>b.avg-a.avg).findIndex(s=>s.studentID===student.studentID)+1}</div></div></div>
+          </div>
+          <div class="glass p-4">
+            <h6>📊 Lesson Marks</h6>
+            <canvas id="parentChart" height="200"></canvas>
+          </div>
+          <div class="mt-3 text-center" style="opacity:0.4;font-size:0.75rem;">Report generated from EduTrack Pro · ${new Date().toLocaleString()}</div>
+        `;
+      const ctx = document.getElementById("parentChart")?.getContext("2d");
+      if (ctx) {
+        new Chart(ctx, {
+          type: "bar",
+          data: {
+            labels: student.lessons.map((_, i) => `L${i + 1}`),
+            datasets: [{ label: "Marks", data: marks, backgroundColor: "rgba(79,140,255,0.6)", borderRadius: 4 }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+        });
+      }
+    }
+
+    // ---------- CHECK PARENT VIEW ----------
+    function checkParentView() {
+      const url = new URL(window.location);
+      const id = url.searchParams.get("id") || url.searchParams.get("student");
+      if (id) {
+        document.getElementById("loginSection").style.display = "none";
+        document.getElementById("dashboardApp").style.display = "none";
+        document.getElementById("parentView").style.display = "block";
+        loadSheetData(false).then(() => renderParentView(id));
+        document.getElementById("parentExitBtn").addEventListener("click", function() {
+          document.getElementById("parentView").style.display = "none";
+          document.getElementById("loginSection").style.display = "flex";
+          window.history.replaceState({}, document.title, window.location.pathname);
+        });
+        return true;
+      }
+      return false;
+    }
+
+    // ---------- EVENT LISTENERS ----------
+    document.addEventListener("DOMContentLoaded", function() {
+      applyTheme();
+      if (checkParentView()) return;
+
+      document.querySelectorAll('.nav-link-apple').forEach(btn => {
+        btn.addEventListener('click', function() { const tab = this.dataset.tab; if (tab) switchTab(tab); });
+      });
+      document.querySelectorAll('.bottom-nav .nav-item').forEach(btn => {
+        btn.addEventListener('click', function() { const tab = this.dataset.tab; if (tab) switchTab(tab); });
+      });
+      document.getElementById('hamburgerBtn').addEventListener('click', toggleSidebar);
+      document.getElementById('sidebarOverlay').addEventListener('click', closeSidebar);
+      document.getElementById('darkModeToggle').addEventListener('click', function() { darkMode = !darkMode;
+        applyTheme(); });
+      document.getElementById('showIncompleteToggle').addEventListener('change', function(e) { showIncomplete = e.target
+          .checked;
+        renderStudentDashboard(); });
+
+      document.getElementById('studentLoginForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const user = document.getElementById('studentUser').value.trim();
+        const pass = document.getElementById('studentPass').value.trim();
+        if (user !== pass) { document.getElementById('studentLoginError').textContent =
+            "Student number mismatch"; return; }
+        if (!globalStudents.length) await loadSheetData(false);
+        const found = globalStudents.find(s => s.studentID === user);
+        if (!found) { document.getElementById('studentLoginError').textContent = "Student not found"; return; }
+        currentStudent = JSON.parse(JSON.stringify(found));
+        if (document.getElementById('rememberMe').checked) localStorage.setItem(LAST_STUDENT_KEY, user);
+        isAdmin = false;
+        document.getElementById('loginSection').style.display = 'none';
+        document.getElementById('dashboardApp').style.display = 'block';
+        document.getElementById('studentMenu').style.display = 'block';
+        document.getElementById('adminMenu').style.display = 'none';
+        document.getElementById('studentDashboard').style.display = 'block';
+        document.getElementById('adminDashboard').style.display = 'none';
+        document.getElementById('bottomNav').style.display = 'flex';
+        document.querySelectorAll('.bottom-nav .nav-item').forEach(item => {
+          const tab = item.dataset.tab;
+          if (tab && tab.startsWith('admin-')) item.style.display = 'none';
+          else item.style.display = 'flex';
+        });
+        switchTab('lessons');
+        renderStudentDashboard();
+        showToast(`Welcome, ${currentStudent.name}!`, "success");
+      });
+
+      document.getElementById('adminLoginForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const u = document.getElementById('adminUser').value.trim();
+        const p = document.getElementById('adminPass').value.trim();
+        if (u === 'ictadmin' && p === '12345678') {
+          if (!globalStudents.length) await loadSheetData(false);
+          isAdmin = true;
+          document.getElementById('loginSection').style.display = 'none';
+          document.getElementById('dashboardApp').style.display = 'block';
+          document.getElementById('studentMenu').style.display = 'none';
+          document.getElementById('adminMenu').style.display = 'block';
+          document.getElementById('studentDashboard').style.display = 'none';
+          document.getElementById('adminDashboard').style.display = 'block';
+          document.getElementById('bottomNav').style.display = 'flex';
+          document.querySelectorAll('.bottom-nav .nav-item').forEach(item => {
+            const tab = item.dataset.tab;
+            if (tab && tab.startsWith('admin-')) { item.style.display = 'flex'; } else { item.style.display =
+              'none'; }
+          });
+          switchTab('admin-home');
+          renderAdminDashboard();
+          showToast("Welcome, Teacher!", "success");
+        } else { document.getElementById('adminLoginError').textContent = "Invalid credentials"; }
+      });
+
+      document.getElementById('logoutSidebarBtn').addEventListener('click', logout);
+      document.getElementById('logoutTopBtn').addEventListener('click', logout);
+      document.getElementById('refreshDataBtn').addEventListener('click', async function() {
+        await loadSheetData(true);
+        if (isAdmin) { renderAdminDashboard();
+          showToast("Data refreshed", "success"); } else if (currentStudent) {
+          const refreshed = globalStudents.find(s => s.studentID === currentStudent.studentID);
+          if (refreshed) currentStudent = JSON.parse(JSON.stringify(refreshed));
+          renderStudentDashboard();
+          showToast("Data refreshed", "success");
+        }
+      });
+      document.getElementById('studentSearch')?.addEventListener('input', function() { renderAdminDashboard(); });
+      document.getElementById('exportCsvBtn')?.addEventListener('click', exportCSV);
+      document.getElementById('printReportBtn')?.addEventListener('click', printReport);
+
+      (async function() {
+        await loadSheetData(false);
+        const last = localStorage.getItem(LAST_STUDENT_KEY);
+        if (last && globalStudents.find(s => s.studentID === last)) {
+          document.getElementById('studentUser').value = last;
+          document.getElementById('studentPass').value = last;
+          document.getElementById('studentLoginForm').dispatchEvent(new Event('submit'));
+        }
+        updateSyncBadge();
+      })();
+    });
+  </script>
+</body>
+</html>
